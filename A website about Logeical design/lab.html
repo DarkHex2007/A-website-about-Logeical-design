@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المختبر المنطقي الاحترافي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050609;
+            --panel-bg: #111420;
+            --accent: #00f2ff;
+            --neon-green: #39ff14;
+            --text: #e0e0e0;
+            --gate-bg: #1e202a;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .lab-layout { display: flex; height: 100vh; }
+
+        .toolbar {
+            width: 260px;
+            background: var(--panel-bg);
+            border-left: 2px solid rgba(0, 242, 255, 0.2);
+            padding: 20px;
+            display: flex; flex-direction: column; gap: 15px;
+            z-index: 10; overflow-y: auto; 
+        }
+
+        .toolbar h2 { color: var(--accent); text-align: center; margin-bottom: 20px; }
+
+        .tool-group { margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .tool-group span { display: block; margin-bottom: 10px; font-weight: bold; color: #888; font-size: 0.9rem; }
+
+        .draggable {
+            background: rgba(255, 255, 255, 0.03); padding: 12px; margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+            cursor: grab; text-align: center; transition: 0.3s;
+        }
+
+        .draggable:hover { background: rgba(0, 242, 255, 0.1); border-color: var(--accent); }
+
+        .canvas-area { flex-grow: 1; position: relative; overflow: hidden; background: var(--bg-dark); }
+
+        .grid-bg {
+            position: absolute; width: 5000px; height: 5000px;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .gate-item {
+            position: absolute; background: var(--gate-bg);
+            border: 2px solid var(--accent); border-radius: 12px;
+            padding: 15px; min-width: 100px; cursor: move; z-index: 5;
+            display: flex; flex-direction: column; align-items: center;
+            user-select: none;
+        }
+
+        .gate-item.active-gate { border-color: var(--neon-green); box-shadow: 0 0 15px rgba(57, 255, 20, 0.3); }
+
+        .port {
+            width: 12px; height: 12px; background: #333;
+            border: 2px solid var(--accent); border-radius: 50%;
+            cursor: crosshair; transition: 0.2s; position: relative;
+        }
+
+        .port:hover { transform: scale(1.3); background: var(--accent); }
+        .port.active-port { background: var(--neon-green) !important; border-color: #fff; box-shadow: 0 0 8px var(--neon-green); }
+
+        .ports-container { display: flex; justify-content: space-between; width: 100%; align-items: center; gap: 20px; }
+        .input-ports, .output-ports { display: flex; flex-direction: column; gap: 15px; }
+
+        #connections-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        
+        /* تصميم الأسلاك */
+        path.wire { fill: none; stroke: var(--accent); stroke-width: 3; transition: stroke 0.3s; pointer-events: stroke; cursor: pointer; }
+        path.wire:hover { stroke-width: 5; stroke: #ff4d4d; }
+        path.wire.active-wire { stroke: var(--neon-green); filter: drop-shadow(0 0 3px var(--neon-green)); }
+
+        .clear-btn { background: #ff4d4d; color: white; padding: 10px; border: none; border-radius: 8px; cursor: pointer; margin-top: auto; }
+        .instruction-overlay { position: absolute; bottom: 20px; left: 20px; color: rgba(255,255,255,0.3); font-size: 0.9rem; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div class="lab-layout">
+        <aside class="toolbar">
+            <h2>المختبر الذكي</h2>
+            <div class="tool-group">
+                <span>المدخلات</span>
+                <div class="draggable" draggable="true" data-type="switch">مفتاح (Switch)</div>
+            </div>
+            <div class="tool-group">
+                <span>البوابات المنطقية</span>
+                <div class="draggable" draggable="true" data-type="AND">بوابة AND</div>
+                <div class="draggable" draggable="true" data-type="OR">بوابة OR</div>
+                <div class="draggable" draggable="true" data-type="NOT">بوابة NOT</div>
+            </div>
+            <div class="tool-group">
+                <span>المخرجات</span>
+                <div class="draggable" draggable="true" data-type="bulb">مصباح (LED)</div>
+            </div>
+            <button class="clear-btn" onclick="confirmClear()">مسح اللوحة</button>
+        </aside>
+
+        <main class="canvas-area" id="canvas">
+            <div class="grid-bg"></div>
+            <svg id="connections-layer"></svg>
+            <div class="instruction-overlay">
+                • اسحب الأدوات للوحة <br>
+                • اضغط مرتين على المفتاح للتشغيل <br>
+                • اضغط مرتين على السلك لحذفه
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const svgLayer = document.getElementById('connections-layer');
+        let connections = [];
+        let activePath = null;
+        let selectedPort = null;
+
+        // 1. نظام السحب والإفلات
+        document.querySelectorAll('.draggable').forEach(tool => {
+            tool.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('type', tool.dataset.type);
+                e.dataTransfer.setData('name', tool.innerText);
+            });
+        });
+
+        canvas.addEventListener('dragover', e => e.preventDefault());
+        canvas.addEventListener('drop', e => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            createGate(e.dataTransfer.getData('type'), e.dataTransfer.getData('name'), e.clientX - rect.left - 50, e.clientY - rect.top - 30);
+            saveData();
+        });
+
+        // 2. إنشاء البوابة
+        function createGate(type, name, x, y, id = null) {
+            const gate = document.createElement('div');
+            gate.className = `gate-item ${type}`;
+            gate.dataset.type = type;
+            gate.id = id || 'gate_' + Date.now();
+            gate.style.left = x + 'px'; gate.style.top = y + 'px';
+            
+            let inPorts = (type === 'NOT' || type === 'bulb') ? 1 : (type === 'switch' ? 0 : 2);
+            let outPorts = (type === 'bulb') ? 0 : 1;
+
+            gate.innerHTML = `
+                <div class="gate-label" style="font-size:0.75rem; margin-bottom:8px; opacity:0.8">${name}</div>
+                <div class="ports-container">
+                    <div class="input-ports">${Array(inPorts).fill('<div class="port in"></div>').join('')}</div>
+                    <div class="output-ports">${Array(outPorts).fill('<div class="port out"></div>').join('')}</div>
+                </div>`;
+
+            makeElementDraggable(gate);
+            canvas.appendChild(gate);
+            
+            gate.querySelectorAll('.port').forEach(p => {
+                p.addEventListener('mousedown', startWire);
+                p.id = 'port_' + Math.random().toString(36).substr(2, 9);
+            });
+            
+            if (type === 'switch') {
+                gate.addEventListener('dblclick', () => {
+                    gate.classList.toggle('active-gate');
+                    updateLogic();
+                    saveData();
+                });
+            }
+            return gate;
+        }
+
+        // 3. رسم الأسلاك المنحنية
+        function startWire(e) {
+            e.stopPropagation();
+            selectedPort = e.target;
+            const cRect = canvas.getBoundingClientRect();
+            const pRect = selectedPort.getBoundingClientRect();
+            
+            activePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            activePath.setAttribute("class", "wire");
+            svgLayer.appendChild(activePath);
+
+            const startX = pRect.left + 6 - cRect.left;
+            const startY = pRect.top + 6 - cRect.top;
+
+            window.onmousemove = e => {
+                const endX = e.clientX - cRect.left;
+                const endY = e.clientY - cRect.top;
+                updatePath(activePath, startX, startY, endX, endY);
+            };
+
+            window.onmouseup = e => {
+                window.onmousemove = null;
+                const target = e.target;
+                if (target.classList.contains('port') && target !== selectedPort && target.classList[1] !== selectedPort.classList[1]) {
+                    connections.push({ path: activePath, from: selectedPort.id, to: target.id });
+                    activePath.style.pointerEvents = "auto";
+                    activePath.ondblclick = function() {
+                        this.remove();
+                        connections = connections.filter(c => c.path !== this);
+                        updateLogic();
+                        saveData();
+                    };
+                    updateLogic();
+                    saveData();
+                } else {
+                    activePath.remove();
+                }
+                activePath = null;
+            };
+        }
+
+        function updatePath(path, x1, y1, x2, y2) {
+            const delta = Math.abs(x1 - x2) * 0.5;
+            const d = `M ${x1} ${y1} C ${x1 + delta} ${y1}, ${x2 - delta} ${y2}, ${x2} ${y2}`;
+            path.setAttribute("d", d);
+        }
+
+        // 4. المحرك المنطقي المحسن
+        function updateLogic() {
+            document.querySelectorAll('.port').forEach(p => p.classList.remove('active-port'));
+            connections.forEach(c => c.path.classList.remove('active-wire'));
+            document.querySelectorAll('.gate-item.bulb').forEach(b => b.classList.remove('active-gate'));
+
+            for(let step = 0; step < 10; step++) {
+                connections.forEach(conn => {
+                    const fromEl = document.getElementById(conn.from);
+                    const toEl = document.getElementById(conn.to);
+                    const fromGate = fromEl.closest('.gate-item');
+                    let hasSignal = false;
+
+                    if (fromGate.dataset.type === 'switch') hasSignal = fromGate.classList.contains('active-gate');
+                    else if (fromGate.dataset.type === 'AND') {
+                        hasSignal = Array.from(fromGate.querySelectorAll('.port.in')).every(p => p.classList.contains('active-port'));
+                    } else if (fromGate.dataset.type === 'OR') {
+                        hasSignal = Array.from(fromGate.querySelectorAll('.port.in')).some(p => p.classList.contains('active-port'));
+                    } else if (fromGate.dataset.type === 'NOT') {
+                        hasSignal = !fromGate.querySelector('.port.in').classList.contains('active-port');
+                    }
+
+                    if (hasSignal) {
+                        conn.path.classList.add('active-wire');
+                        toEl.classList.add('active-port');
+                        const toGate = toEl.closest('.gate-item');
+                        if (toGate.dataset.type === 'bulb') toGate.classList.add('active-gate');
+                    }
+                });
+            }
+        }
+
+        // 5. وظائف مساعدة
+        function makeElementDraggable(el) {
+            el.onmousedown = e => {
+                if (e.target.classList.contains('port')) return;
+                let ox = e.clientX - el.offsetLeft, oy = e.clientY - el.offsetTop;
+                document.onmousemove = e => {
+                    el.style.left = (e.clientX - ox) + 'px';
+                    el.style.top = (e.clientY - oy) + 'px';
+                    syncWires();
+                };
+                document.onmouseup = () => { document.onmousemove = null; saveData(); };
+            };
+        }
+
+        function syncWires() {
+            const cRect = canvas.getBoundingClientRect();
+            connections.forEach(c => {
+                const r1 = document.getElementById(c.from).getBoundingClientRect();
+                const r2 = document.getElementById(c.to).getBoundingClientRect();
+                updatePath(c.path, r1.left+6-cRect.left, r1.top+6-cRect.top, r2.left+6-cRect.left, r2.top+6-cRect.top);
+            });
+        }
+
+        // 6. نظام الحفظ
+        function saveData() {
+            const gates = Array.from(document.querySelectorAll('.gate-item')).map(g => ({
+                id: g.id, type: g.dataset.type, name: g.querySelector('.gate-label').innerText,
+                x: g.offsetLeft, y: g.offsetTop, active: g.classList.contains('active-gate')
+            }));
+            const conns = connections.map(c => ({ from: c.from, to: c.to }));
+            localStorage.setItem('logic_lab_data', JSON.stringify({ gates, conns }));
+        }
+
+        function loadData() {
+            const data = JSON.parse(localStorage.getItem('logic_lab_data'));
+            if (!data) return;
+            data.gates.forEach(g => {
+                const el = createGate(g.type, g.name, g.x, g.y, g.id);
+                if (g.active) el.classList.add('active-gate');
+            });
+            setTimeout(() => {
+                data.conns.forEach(c => {
+                    const port1 = document.getElementById(c.from);
+                    const port2 = document.getElementById(c.to);
+                    if (port1 && port2) {
+                        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        path.setAttribute("class", "wire");
+                        path.style.pointerEvents = "auto";
+                        path.ondblclick = function() { this.remove(); connections = connections.filter(x => x.path !== this); updateLogic(); saveData(); };
+                        svgLayer.appendChild(path);
+                        connections.push({ path, from: c.from, to: c.to });
+                    }
+                });
+                syncWires(); updateLogic();
+            }, 100);
+        }
+
+        function confirmClear() {
+            if (confirm("هل أنت متأكد من مسح كل اللوحة؟")) {
+                localStorage.removeItem('logic_lab_data');
+                location.reload();
+            }
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>

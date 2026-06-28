@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي الدوائر العصبية | الصفحة الرئيسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+   <style>
+    :root {
+    --bg-color: #050609;
+    --primary-color: #00f2ff;
+    --secondary-color: #39ff14;
+    --text-color: #ffffff;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Cairo', sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* القائمة العلوية */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    position: fixed;
+    width: 90%;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo span { color: var(--primary-color); text-shadow: 0 0 10px var(--primary-color); }
+.nav-links { list-style: none; display: flex; gap: 25px; }
+.nav-links a { text-decoration: none; color: #fff; font-weight: bold; }
+.nav-links a.active { color: var(--primary-color); }
+
+/* قسم الـ Hero المطور */
+.hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* الصور تملأ الخلفية */
+.carousel-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+}
+
+.carousel-image {
+    width: 100%; height: 100%;
+    object-fit: cover; /* تملأ الشاشة */
+    position: absolute;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+.carousel-image.active { opacity: 1; }
+
+.overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, rgba(5,6,9,0.4), rgba(5,6,9,0.9)); /* تغميق متدرج */
+    z-index: 2;
+}
+
+/* المحتوى فوق الصور */
+.hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+}
+
+.hero-btns { display: flex; gap: 20px; justify-content: center; }
+
+.btn-primary {
+    background: var(--primary-color);
+    color: #000;
+    padding: 15px 30px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-secondary {
+    border: 1px solid #fff;
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.glow:hover { box-shadow: 0 0 20px var(--primary-color); }
+
+/* البطاقات */
+.info-section { padding: 100px 5%; text-align: center; }
+.cards-container { display: flex; gap: 20px; justify-content: center; margin-top: 50px; }
+.card {
+    background: rgba(255,255,255,0.03);
+    padding: 40px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    width: 300px;
+    transition: 0.3s;
+}
+.card:hover { border-color: var(--secondary-color); transform: translateY(-10px); }
+
+footer { padding: 40px; text-align: center; background: #000; font-size: 0.9rem; }
+   </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">NeuralCircuit <span>Emulator</span></div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#" class="active">الرئيسية</a></li>
+                <li><a href="about.html">عن المشروع</a></li>
+                <li><a href="library.html">المكتبة</a></li>
+                <li><button class="btn-start">ابدأ المختبر</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="carousel-container">
+            <img src="/img/index/image1.jpg" alt="AI Background 1" class="carousel-image active">
+            <img src="/img/index/image2.jpg" alt="AI Background 2" class="carousel-image">
+            <img src="/img/index/image3.jpg" alt="AI Background 3" class="carousel-image">
+            <div class="overlay"></div>
+        </div>
+
+        <div class="hero-content">
+            <h1 id="typewriter">مرحباً بكم في مستقبل المحاكاة الذكية</h1>
+            <p>الجسر التفاعلي الذي يربط بين المنطق الرقمي الكلاسيكي والشبكات العصبية الحديثة.</p>
+            <div class="hero-btns">
+                <a href="tutorials.html" class="btn-primary glow">ابداء التعلم </a>
+                <a href="#info" class="btn-secondary">تعلم المزيد</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="info" class="info-section">
+        <h2>استكشف محاور المشروع</h2>
+        <div class="cards-container">
+            <div class="card">
+                <h3>المنطق الرقمي</h3>
+                <p>بناء الدوائر المنطقية وفهم معالجة البيانات.</p>
+            </div>
+            <div class="card">
+                <h3>الشبكات العصبية</h3>
+                <p>محاكاة الخلايا العصبية وتدريبها برمجياً.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>تم التطوير بواسطة فريق الذكاء الاصطناعي - 8 طلاب مبدعين</p>
+    </footer>
+
+    <script>document.addEventListener('DOMContentLoaded', () => {
+    const images = document.querySelectorAll('.carousel-image');
+    let currentIndex = 0;
+
+    function changeImage() {
+        images[currentIndex].classList.remove('active');
+        currentIndex = (currentIndex + 1) % images.length;
+        images[currentIndex].classList.add('active');
+    }
+    if (images.length > 0) {
+        setInterval(changeImage, 4000);
+    }
+});</script>
+</body>
+</html>

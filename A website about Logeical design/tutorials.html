@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شرح البوابات المنطقية بالصور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+   <style>/* 1. إعدادات الخط والألوان الأساسية */
+:root {
+    --bg-color: #050609; /* لون الخلفية الداكن */
+    --primary-color: #00f2ff; /* اللون السماوي النيوني */
+    --neon-green: #39ff14; /* اللون الأخضر للنتائج الإيجابية */
+    --card-bg: rgba(255, 255, 255, 0.03); /* خلفية البطاقات الشفافة */
+    --text-light: #e0e0e0;
+}
+
+/* 2. التنسيق العام للجسم */
+body {
+    background-color: var(--bg-color);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* 3. الخلفية المتدرجة (تضفي عمقاً للموقع) */
+.main-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #111420 0%, #050609 100%);
+    z-index: -1;
+}
+
+/* 4. زر العودة */
+.back-link {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 10px 20px;
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    border-radius: 50px;
+    background: rgba(0, 242, 255, 0.05);
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.back-link:hover {
+    background: var(--primary-color);
+    color: #000;
+    box-shadow: 0 0 15px var(--primary-color);
+}
+
+/* 5. الحاوية الرئيسية */
+.main-container {
+    max-width: 1200px;
+    margin: 80px auto;
+    padding: 0 20px;
+}
+
+/* 6. العنوان الرئيسي */
+.page-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.page-header h1 {
+    font-size: 3rem;
+    color: var(--primary-color);
+    text-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #aaa;
+    font-size: 1.2rem;
+}
+
+/* 7. تنسيق الفيديو التعليمي */
+.video-section {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto 70px;
+}
+
+.video-wrapper {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid rgba(0, 242, 255, 0.2);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+video {
+    width: 100%;
+    display: block;
+    background: #000;
+}
+
+/* 8. شبكة البوابات المنطقية */
+.gates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+/* 9. تصميم بطاقة البوابة */
+.gate-card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    transition: 0.4s ease;
+    text-align: center;
+}
+
+.gate-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary-color);
+    box-shadow: 0 10px 30px rgba(0, 242, 255, 0.1);
+}
+
+/* تمييز بوابة XOR */
+.gate-card.special {
+    border-color: var(--neon-green);
+}
+
+/* 10. الصور والعناوين داخل البطاقة */
+.gate-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.logic-img {
+    width: 80px; /* حجم مناسب لكي لا تكون كبيرة جداً */
+    height: auto;
+    /* حذفنا الفلتر القديم وأضفنا توهجاً خفيفاً لزيادة جمالها */
+    filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.4));
+    transition: 0.3s ease;
+}
+
+/* حركة بسيطة عند تمرير الماوس فوق البطاقة لزيادة تفاعل الصور */
+.gate-card:hover .logic-img {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.7));
+}
+
+.gate-card h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: #fff;
+}
+
+/* 11. جداول الحقيقة (Truth Tables) */
+.truth-table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.truth-table th, .truth-table td {
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: center;
+}
+
+.truth-table th {
+    background: rgba(0, 242, 255, 0.2);
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+/* تلوين الصف النشط (الذي يعطي 1) */
+.active-row td {
+    color: var(--neon-green);
+    font-weight: bold;
+    background: rgba(57, 255, 20, 0.05);
+}
+
+/* 12. تذييل الصفحة وزر الانتقال للمختبر */
+.footer-action {
+    text-align: center;
+    margin-top: 80px;
+    padding-bottom: 80px;
+}
+
+.next-btn {
+    padding: 18px 60px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #000;
+    background: var(--neon-green);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+    transition: 0.3s;
+}
+
+.next-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 40px var(--neon-green);
+}
+
+/* 13. التوافق مع الشاشات الصغيرة (الجوال) */
+@media (max-width: 768px) {
+    .page-header h1 { font-size: 2rem; }
+    .gates-grid { grid-template-columns: 1fr; }
+    .back-link { top: 10px; right: 10px; font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+    <div class="main-bg"></div>
+    <a href="index.html" class="back-link">← العودة للرئيسية</a>
+
+    <div class="main-container">
+        <header class="page-header">
+            <h1>دليل البوابات المنطقية المصور</h1>
+            <p>تعرف على الرموز الهندسية وجدول الحقيقة لكل بوابة</p>
+        </header>
+<section class="video-section">
+    <div class="video-wrapper">
+        <iframe 
+            width="100%" 
+            height="450" 
+            src="https://www.youtube.com/embed/dYBB4bd3sco" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+    </div>
+</section>
+
+        <section class="gates-grid">
+            
+            <div class="gate-card">
+                <div class="gate-header">
+                    <img src="/img/tutorials/and.png" alt="AND Gate" class="logic-img">
+                    <h3>بوابة AND</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>B</th><th>Out</th></tr>
+                    <tr><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td></tr>
+                    <tr><td>1</td><td>0</td><td>0</td></tr>
+                    <tr class="active-row"><td>1</td><td>1</td><td>1</td></tr>
+                </table>
+            </div>
+
+            <div class="gate-card">
+                <div class="gate-header">
+                    <img src="/img/tutorials/or.png" alt="OR Gate" class="logic-img">
+                    <h3>بوابة OR</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>B</th><th>Out</th></tr>
+                    <tr><td>0</td><td>0</td><td>0</td></tr>
+                    <tr class="active-row"><td>0</td><td>1</td><td>1</td></tr>
+                    <tr class="active-row"><td>1</td><td>0</td><td>1</td></tr>
+                    <tr class="active-row"><td>1</td><td>1</td><td>1</td></tr>
+                </table>
+            </div>
+
+            <div class="gate-card">
+                <div class="gate-header">
+                    <img src="/img/tutorials/not.jpg" alt="NOT Gate" class="logic-img">
+                    <h3>بوابة NOT</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>In</th><th>Out</th></tr>
+                    <tr class="active-row"><td>0</td><td>1</td></tr>
+                    <tr><td>1</td><td>0</td></tr>
+                </table>
+            </div>
+
+            <div class="gate-card">
+                <div class="gate-header">
+                    <img src="/img/tutorials/NAND.png" alt="NAND Gate" class="logic-img">
+                    <h3>بوابة NAND</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>B</th><th>Out</th></tr>
+                    <tr class="active-row"><td>0</td><td>0</td><td>1</td></tr>
+                    <tr class="active-row"><td>0</td><td>1</td><td>1</td></tr>
+                    <tr class="active-row"><td>1</td><td>0</td><td>1</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td></tr>
+                </table>
+            </div>
+
+            <div class="gate-card">
+                <div class="gate-header">
+                    <img src="/img/tutorials/nor.png" alt="NOR Gate" class="logic-img">
+                    <h3>بوابة NOR</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>B</th><th>Out</th></tr>
+                    <tr class="active-row"><td>0</td><td>0</td><td>1</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td></tr>
+                    <tr><td>1</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td></tr>
+                </table>
+            </div>
+
+            <div class="gate-card special">
+                <div class="gate-header">
+                    <img src="/img/tutorials/xor.webp" alt="XOR Gate" class="logic-img">
+                    <h3>بوابة XOR</h3>
+                </div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>B</th><th>Out</th></tr>
+                    <tr><td>0</td><td>0</td><td>0</td></tr>
+                    <tr class="active-row"><td>0</td><td>1</td><td>1</td></tr>
+                    <tr class="active-row"><td>1</td><td>0</td><td>1</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td></tr>
+                </table>
+            </div>
+
+        </section>
+
+        <div class="footer-action">
+            <button class="next-btn" onclick="location.href='lab.html'">انطلق إلى المختبر العملي ←</button>
+        </div>
+    </div>
+
+</body>
+</html>

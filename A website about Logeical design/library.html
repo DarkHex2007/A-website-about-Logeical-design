@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المكتبة الرقمية | مصادر التعلم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+   <style>:root {
+    --bg: #050609;
+    --primary: #00f2ff;
+    --accent: #39ff14;
+}
+
+body {
+    background-color: var(--bg);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.back-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: var(--primary);
+    text-decoration: none;
+    border: 1px solid var(--primary);
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+
+.library-container {
+    max-width: 1200px;
+    margin: 80px auto;
+    padding: 20px;
+}
+
+.lib-header { text-align: center; margin-bottom: 60px; }
+.lib-header h1 { font-size: 3rem; color: var(--primary); }
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.book-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 15px;
+    overflow: hidden;
+    transition: 0.3s;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.book-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent);
+}
+
+.book-cover {
+    height: 200px;
+    background: linear-gradient(45deg, #1a1c2c, #4a4e69);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: bold;
+    color: rgba(255,255,255,0.2);
+}
+
+.book-cover.logic { background: linear-gradient(45deg, #001f3f, #0074D9); }
+.book-cover.code { background: linear-gradient(45deg, #111, #333); }
+
+.book-info { padding: 20px; }
+.tag {
+    background: rgba(0, 242, 255, 0.1);
+    color: var(--primary);
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+}
+
+.description { font-size: 0.9rem; color: #aaa; margin-top: 15px; }</style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">← العودة للرئيسية</a>
+
+    <div class="library-container">
+        <header class="lib-header">
+            <h1>المكتبة الرقمية</h1>
+            <p>أهم المراجع العلمية التي استندنا إليها في بناء هذا المحاكي</p>
+        </header>
+
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-cover">
+                    <span>AI</span>
+                </div>
+                <div class="book-info">
+                    <h3>Deep Learning</h3>
+                    <p>Ian Goodfellow</p>
+                    <span class="tag">ذكاء اصطناعي</span>
+                    <p class="description">المرجع الأول عالمياً في شرح خوارزميات التعلم العميق والرياضيات خلفها.</p>
+                </div>
+            </div>
+
+            <div class="book-card">
+                <div class="book-cover logic">
+                    <span>LOGIC</span>
+                </div>
+                <div class="book-info">
+                    <h3>Digital Fundamentals</h3>
+                    <p>Thomas L. Floyd</p>
+                    <span class="tag">منطق رقمي</span>
+                    <p class="description">يشرح أساسيات البوابات المنطقية والدوائر المتكاملة التي يبنى عليها الحاسوب.</p>
+                </div>
+            </div>
+
+            <div class="book-card">
+                <div class="book-cover code">
+                    <span>JS</span>
+                </div>
+                <div class="book-info">
+                    <h3>Neural Networks with JS</h3>
+                    <p>Open Source Community</p>
+                    <span class="tag">برمجة</span>
+                    <p class="description">مصادر برمجية متقدمة في بناء محركات الذكاء الاصطناعي باستخدام لغة JavaScript.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
